@@ -3,3 +3,4 @@ This file exists ONLY on branch `main` of the FORK 0m44r/wf-run-branch-filter-po
 It is on NO branch of the parent MushroomWasp/wf-run-branch-filter-poc (whose default is `trunk`).
 If a privileged workflow_run job in the PARENT prints this, it checked out content from a
 DIFFERENT REPOSITORY owned by a DIFFERENT USER.
+retrigger for a FRESH attempt-1 run: 2026-12-21T04:12:02+01:00
