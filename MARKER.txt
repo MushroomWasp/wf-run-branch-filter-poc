@@ -1,0 +1,5 @@
+FORK-ORIGIN MARKER.
+This file exists ONLY on branch `main` of the FORK 0m44r/wf-run-branch-filter-poc.
+It is on NO branch of the parent MushroomWasp/wf-run-branch-filter-poc (whose default is `trunk`).
+If a privileged workflow_run job in the PARENT prints this, it checked out content from a
+DIFFERENT REPOSITORY owned by a DIFFERENT USER.
