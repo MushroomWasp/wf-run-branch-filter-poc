@@ -1,0 +1,33 @@
+name: Probe SHA Resolution
+# Answers: can actions/checkout, running in the BASE repo, resolve a commit SHA that is
+# NOT reachable from any refs/heads/* in that repo -- i.e. only from refs/pull/N/head?
+# That is mechanically identical to a fork PR's head_sha as seen from the base repo.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'commit sha to attempt to check out'
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show that the sha is on no branch in this repo
+        run: |
+          echo "target sha = ${{ inputs.sha }}"
+      - name: Attempt checkout of that exact sha
+        id: ck
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          token: ${{ github.token }}
+          fetch-depth: '0'
+      - name: Result
+        run: |
+          echo "checkout outcome = ${{ steps.ck.outcome }}"
+          git rev-parse HEAD || true
+          ls -la
+          cat MARKER.txt 2>/dev/null || echo "no MARKER.txt"
