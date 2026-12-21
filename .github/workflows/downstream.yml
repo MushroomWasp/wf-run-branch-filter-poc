@@ -2,6 +2,7 @@ name: Downstream Privileged
 on:
   workflow_run:
     workflows: ['Check and Test']
+    branches: [main]
     types:
       - completed
 permissions:
