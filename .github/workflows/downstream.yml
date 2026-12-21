@@ -2,7 +2,6 @@ name: Downstream Privileged
 on:
   workflow_run:
     workflows: ['Check and Test']
-    branches: [main]
     types:
       - completed
 permissions:
@@ -11,33 +10,47 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Event context this privileged job received
+      - name: Report the event context this privileged job received
         run: |
           echo "FIRED. head_branch=${{ github.event.workflow_run.head_branch }}"
           echo "head_sha=${{ github.event.workflow_run.head_sha }}"
           echo "event=${{ github.event.workflow_run.event }}"
           echo "head_repo=${{ github.event.workflow_run.head_repository.full_name }}"
           echo "base_repo=${{ github.repository }}"
-      - name: Fetch the credential inspector from the TRUSTED default branch
-        uses: actions/checkout@v4
-        with:
-          path: trusted
-      - name: Checkout the untrusted head_sha with a token (os-dns-native shape)
+      # EXACTLY the shape of mongodb-js/os-dns-native bump-packages.yaml L34-42:
+      # untrusted ref + a token + persist-credentials left at its DEFAULT (true)
+      - name: Checkout the untrusted head_sha with a token
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || 'main' }}
           token: ${{ github.token }}
           fetch-depth: '0'
-          path: untrusted
-      - name: Q1 - credential persistence
-        working-directory: untrusted
-        run: python3 ../trusted/.github/scripts/inspect-creds.py
-      - name: Q2 - is untrusted PR-head content on disk?
-        working-directory: untrusted
+      - name: Q1 - did the credential land on disk before any install ran?
         run: |
-          echo "=== Q2: tree contents ==="; ls -la
-          echo "=== MARKER.txt (exists ONLY on the PR head branch) ==="
-          cat MARKER.txt 2>/dev/null || echo "RESULT: no MARKER.txt - base branch was checked out"
-      - name: Q3 - does npm ci run a lifecycle script from that tree?
-        working-directory: untrusted
+          echo "--- .git/config (token value redacted to prefix+length) ---"
+          sed -E 's#(https://[^:]*:)[A-Za-z0-9_]+(@github.com)#\1<REDACTED len='"$(echo -n x)"'>\2#' .git/config || true
+          python3 - <<'PY'
+import re
+s=open('.git/config').read()
+m=re.search(r'https://([^:]*):([A-Za-z0-9_\-]+)@github\.com', s)
+if m:
+    tok=m.group(2)
+    print("CREDENTIAL IS ON DISK IN .git/config")
+    print("  user      =", m.group(1))
+    print("  token     = <%s...> length=%d" % (tok[:4], len(tok)))
+else:
+    print("no basic-auth credential found in .git/config")
+    print("extraheader present:", 'extraheader' in s.lower())
+    for line in s.splitlines():
+        if 'extraheader' in line.lower():
+            parts=line.split()
+            print("  extraheader line, value redacted: %s ... <base64 len=%d>" % (parts[0], len(parts[-1])))
+PY
+          echo "--- what the runner can read back ---"
+          git config --get-all http.https://github.com/.extraheader | sed -E 's/(AUTHORIZATION: basic ).*/\1<REDACTED>/' || true
+      - name: Q2 - does the checked-out tree's own marker file exist?
+        run: |
+          echo "--- tree contents ---"; ls -la
+          echo "--- MARKER ---"; cat MARKER.txt 2>/dev/null || echo "no MARKER.txt"
+      - name: Q3 - does npm ci execute a lifecycle script from the checked-out code?
         run: npm ci
