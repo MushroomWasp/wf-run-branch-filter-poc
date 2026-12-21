@@ -1,0 +1,8 @@
+name: Check and Test
+on:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "upstream ran on head_branch=${{ github.head_ref }}"

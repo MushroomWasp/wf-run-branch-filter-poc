@@ -1,0 +1,16 @@
+name: Downstream Privileged
+on:
+  workflow_run:
+    workflows: ['Check and Test']
+    branches: [main]
+    types:
+      - completed
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "FIRED. head_branch=${{ github.event.workflow_run.head_branch }}"
+          echo "head_sha=${{ github.event.workflow_run.head_sha }}"
+          echo "event=${{ github.event.workflow_run.event }}"
+          echo "head_repo=${{ github.event.workflow_run.head_repository.full_name }}"
