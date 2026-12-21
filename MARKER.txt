@@ -1,0 +1,2 @@
+This file exists ONLY on the PR head branch, never on the default branch (trunk).
+If a privileged workflow_run job prints this, it checked out untrusted PR-head content.
