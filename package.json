@@ -1,0 +1,9 @@
+{
+  "name": "wf-run-branch-filter-poc",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "preinstall": "node -e \"console.log('LIFECYCLE-SCRIPT-EXECUTED-FROM-CHECKED-OUT-TREE: preinstall, cwd=' + process.cwd())\"",
+    "prepare": "node -e \"console.log('LIFECYCLE-SCRIPT-EXECUTED-FROM-CHECKED-OUT-TREE: prepare')\""
+  }
+}
